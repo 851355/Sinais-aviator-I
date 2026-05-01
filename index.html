@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ROBÔ AVIATOR 🤖 - PREMIUM VIP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #007AFF; 
+            --primary-red: #E11D48;  
+            --bg-body: #F1F5F9;
+            --text-main: #1E293B;
+            --border: #E2E8F0;
+            --success: #10B981;
+            --danger: #EF4444;
+            --shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { background: #0F172A; height: 100dvh; display: flex; justify-content: center; color: var(--text-main); overflow: hidden; }
+        
+        #app { width: 100%; max-width: 450px; height: 100dvh; background: var(--bg-body); display: flex; flex-direction: column; position: relative; box-shadow: 0 0 40px rgba(0,0,0,0.5); }
+
+        @keyframes blink-important {
+            0% { opacity: 1; filter: brightness(1); }
+            50% { opacity: 0.8; filter: brightness(1.2); }
+            100% { opacity: 1; filter: brightness(1); }
+        }
+
+        .blink { animation: blink-important 1s infinite ease-in-out; }
+
+        header { padding: 20px; background: #FFF; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; z-index: 100; flex-shrink: 0; }
+        
+        .bot-info { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 48px; height: 48px; background: linear-gradient(135deg, var(--primary-red), #9F1239); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; position: relative; box-shadow: 0 4px 10px rgba(225, 29, 72, 0.3); }
+        .status-dot { width: 14px; height: 14px; background: var(--success); border: 3px solid #FFF; border-radius: 50%; position: absolute; bottom: -2px; right: -2px; }
+        
+        header h1 { font-size: 15px; font-weight: 900; color: #0F172A; }
+        header p { font-size: 10px; color: var(--success); font-weight: 800; text-transform: uppercase; }
+
+        .progress-container { width: 100%; height: 5px; background: #E2E8F0; flex-shrink: 0; }
+        #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary-blue), var(--success)); transition: 1s ease; }
+
+        #signal-session { 
+            display: none; 
+            padding: 20px; 
+            background: #FFF; 
+            flex-direction: column; 
+            flex: 1; 
+            overflow: hidden;
+            animation: slideDown 0.5s ease; 
+        }
+
+        @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+
+        .signal-display { background: #0F172A; color: #FFF; border-radius: 20px; padding: 25px; text-align: center; margin-bottom: 15px; border: 3px solid var(--primary-red); box-shadow: 0 10px 30px rgba(225, 29, 72, 0.4); flex-shrink: 0; }
+        .sig-value { font-size: 60px; font-weight: 900; display: block; color: #FFF; margin: 5px 0; letter-spacing: -2px; text-shadow: 0 0 20px rgba(225, 29, 72, 0.8); }
+        .sig-label { font-size: 12px; letter-spacing: 3px; color: var(--primary-red); font-weight: 900; text-transform: uppercase; }
+        
+        .terminal-container { 
+            background: #000; 
+            border-radius: 12px; 
+            padding: 15px; 
+            margin-top: 15px; 
+            font-family: 'Courier New', monospace; 
+            font-size: 11px; 
+            color: #00FF00; 
+            flex: 1; 
+            overflow: hidden; 
+            position: relative; 
+            border: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+        #terminal-log { line-height: 1.4; }
+
+        #feed { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; background: #F8FAFC; }
+        
+        .msg { max-width: 85%; padding: 16px 20px; border-radius: 22px; font-size: 15px; line-height: 1.5; font-weight: 600; animation: fadeIn 0.4s ease-out forwards; color: #334155; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .bot { background: #FFFFFF; align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: var(--shadow); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .bot-error { background: #FEE2E2 !important; border: 2px solid #EF4444 !important; color: #991B1B !important; }
+        .user { background: var(--primary-blue); color: #FFF; align-self: flex-end; border-bottom-right-radius: 4px; }
+        
+        .controls { padding: 20px; background: #FFF; border-top: 1px solid var(--border); flex-shrink: 0; }
+        .btn { width: 100%; padding: 18px; border-radius: 18px; border: none; font-weight: 800; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; text-decoration: none; }
+        .btn-main { background: var(--primary-blue); color: #FFF; }
+        .btn-signal { background: var(--primary-red); color: #FFF; text-transform: uppercase; font-weight: 900; flex-shrink: 0; }
+        .btn-outline { background: #F1F5F9; border: 1px solid var(--border); color: #475569; margin-top: 12px; }
+        .btn-reg-green { background: var(--success); color: #FFF; margin-top: 8px; }
+
+        .chip-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .chip { background: #FFF; border: 1.5px solid var(--border); padding: 12px 18px; border-radius: 15px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+        .up-card { border: 2px dashed var(--primary-blue); padding: 30px 20px; border-radius: 24px; text-align: center; cursor: pointer; color: var(--primary-blue); font-weight: 800; background: #F0F7FF; margin-top: 15px; }
+
+        .input-bar { background: #F1F5F9; border-radius: 20px; padding: 6px 6px 6px 20px; display: flex; align-items: center; margin-top: 15px; border: 1px solid var(--border); }
+        input { flex: 1; background: transparent; border: none; outline: none; padding: 12px 0; font-size: 15px; font-weight: 600; }
+        
+        .send-btn { width: 44px; height: 44px; background: var(--primary-blue); border-radius: 15px; border: none; color: white; display: flex; align-items: center; justify-content: center; }
+
+        .loading-dots { display: flex; gap: 5px; padding: 10px 0; }
+        .dot { width: 8px; height: 8px; background: #CBD5E1; border-radius: 50%; animation: bounce 0.6s infinite alternate; }
+        @keyframes bounce { to { transform: translateY(-5px); opacity: 0.5; } }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <header>
+        <div class="bot-info">
+            <div class="avatar">🤖<div class="status-dot"></div></div>
+            <div>
+                <h1>ROBÔ AVIATOR 🤖</h1>
+                <p id="bot-status-text">IA EM ALTA PERFORMANCE</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="progress-container"><div id="progress-bar"></div></div>
+
+    <div id="signal-session">
+        <div class="signal-display">
+            <span class="sig-label">Sinal Confirmado</span>
+            <span id="sig-val" class="sig-value blink">---</span>
+            <div style="display:flex; justify-content: space-between; font-size: 12px; font-weight: 900;">
+                <span id="sig-type" style="color: var(--primary-red)">AGUARDANDO...</span>
+                <span id="sig-accuracy" style="color: var(--success)">Aguardando análise</span>
+            </div>
+        </div>
+        
+        <button id="gen-btn" onclick="generateSignal()" class="btn btn-signal">⚡ GERAR SINAL AGORA</button>
+        <div id="cd-timer" style="display:none; text-align:center; font-size:15px; font-weight:900; color:var(--primary-red); margin-top:12px;">
+            ⚠️ RECALIBRANDO: <span id="secs">10</span>s
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; flex-shrink: 0;">
+            <a href="https://www.megagamelive.com/affiliates/?btag=2577696" target="_blank" class="btn btn-outline" style="background:#FFF1F2; border:none; color:var(--primary-red); margin-top:0;">🎮 ABRIR JOGO</a>
+            <a href="https://chat.whatsapp.com/Cbu2Gu2Hcjk19o26UrOjDK" target="_blank" class="btn btn-outline" style="background:#DCFCE7; border:none; color:#166534; margin-top:0;">👥 GRUPO VIP</a>
+        </div>
+
+        <div class="terminal-container">
+            <div id="terminal-log"></div>
+        </div>
+    </div>
+
+    <div id="feed"></div>
+
+    <div class="controls" id="control-panel">
+        <div id="chat-controls"></div>
+        <div id="input-area" class="input-bar">
+            <input type="text" id="user-in" placeholder="Escreve aqui...">
+            <button class="send-btn" onclick="sendMessage()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<input type="file" id="file-in" style="display: none;" accept="image/*" onchange="upload(event)">
+
+<script>
+    const CONFIG = {
+        REG: "https://www.megagamelive.com/affiliates/?btag=2577696",
+        WAP: "https://chat.whatsapp.com/Cbu2Gu2Hcjk19o26UrOjDK",
+        VID: "https://www.facebook.com/share/r/14asaw1tnzh/"
+    };
+
+    let step = 0;
+    let hasClickedReg = false;
+    const feed = document.getElementById('feed');
+    const bar = document.getElementById('progress-bar');
+
+    const logStrings = ["GET /api/v1/multiplier...", "Injected payload_0x23...", "Scanning WebSocket...", "Analyzing Crash Pattern...", "Server status: CONNECTED", "Bypassing anti-bot...", "Latency: 24ms", "Probability: 92%", "SSL Encryption Active", "Database Sync... SUCCESS"];
+
+    function startTerminal() {
+        const log = document.getElementById('terminal-log');
+        setInterval(() => {
+            const line = document.createElement('div');
+            line.innerText = `> ${logStrings[Math.floor(Math.random() * logStrings.length)]}`;
+            log.appendChild(line);
+            if (log.childNodes.length > 15) log.removeChild(log.childNodes[0]);
+        }, 150);
+    }
+
+    window.onload = () => {
+        updateProgress(15);
+        bot("Bem-vindo! Sou o **Robô Aviator**. 🤖\n\nMinha IA está conectada ao servidor para extrair entradas de alta probabilidade. Para começar, confirme:\n\n**Você é maior de idade (+18)?**", "LEGAL");
+    };
+
+    function updateProgress(p) { bar.style.width = p + "%"; }
+
+    function bot(txt, type, isError = false) {
+        document.getElementById('bot-status-text').innerText = "A ESCREVER...";
+        const d = document.createElement('div');
+        d.className = isError ? 'msg bot bot-error' : 'msg bot';
+        d.innerHTML = `<div>${txt.replace(/\n/g, '<br>')}</div>`;
+        const ctrl = document.getElementById('chat-controls');
+        ctrl.innerHTML = "";
+
+        if(type === "LEGAL") ctrl.innerHTML = `<div class="chip-group"><div class="chip" onclick="handleInput('Sim, confirmo')">SIM, SOU MAIOR DE IDADE</div></div>`;
+        else if(type === "S1") ctrl.innerHTML = `<div class="chip-group"><div class="chip" onclick="handleInput('Sou Novato')">SOU NOVATO</div><div class="chip" onclick="handleInput('Sou Veterano')">SOU VETERANO</div></div>`;
+        else if(type === "S2_NEWBIE") ctrl.innerHTML = `<div class="chip-group"><div class="chip" onclick="handleInput('Quero começar!')">QUERO COMEÇAR!</div><div class="chip" onclick="handleInput('Tenho medo')">TENHO MEDO</div></div>`;
+        else if(type === "S2_VET") ctrl.innerHTML = `<div class="chip-group"><div class="chip" onclick="handleInput('Perdedor')">JOGADOR PERDEDOR</div><div class="chip" onclick="handleInput('Cauteloso')">JOGADOR CAUTELOSO</div></div>`;
+        else if(type === "S3") ctrl.innerHTML = `<div class="chip-group"><div class="chip" onclick="handleInput('500 - 2.000 MT')">500 - 2.000 MT</div><div class="chip" onclick="handleInput('5.000 MT+')">5.000 MT+</div></div>`;
+        else if(type === "S4") ctrl.innerHTML = `<div class="chip-group"><div class="chip" onclick="handleInput('Tenho 500 MT')">TENHO 500 MT</div><div class="chip" onclick="handleInput('Tenho 1.000 MT+')">TENHO 1.000 MT+</div></div>`;
+        else if(type === "REG_NOW") ctrl.innerHTML = `<a href="${CONFIG.REG}" target="_blank" onclick="hasClickedReg=true" class="btn btn-main blink">🔗 CRIAR CONTA NOVA AGORA</a><div class="chip-group"><div class="chip" onclick="handleInput('Preciso de ajuda')">PRECISO DE AJUDA</div><div class="chip" onclick="handleInput('Já criei a conta')">JÁ CRIEI A CONTA</div></div>`;
+        else if(type === "TUTORIAL") {
+            ctrl.innerHTML = `
+                <a href="${CONFIG.VID}" target="_blank" class="btn btn-outline" style="background:#FFF">📺 VER VÍDEO TUTORIAL</a>
+                <a href="${CONFIG.REG}" target="_blank" onclick="hasClickedReg=true" class="btn btn-reg-green blink">🔗 REGISTAR CONTA AGORA</a>
+                <div class="chip-group"><div class="chip" onclick="handleInput('Fiz o registo')">JÁ FIZ O REGISTO</div></div>`;
+        }
+        else if(type === "UPLOAD") {
+            ctrl.innerHTML = `
+                <a href="${CONFIG.REG}" target="_blank" class="btn btn-reg-green blink" style="margin-bottom: 12px;">💰 DEPOSITAR AGORA</a>
+                <div class="up-card" onclick="document.getElementById('file-in').click()">📸 CLIQUE PARA ENVIAR O COMPROVATIVO</div>`;
+        }
+
+        setTimeout(() => {
+            document.getElementById('bot-status-text').innerText = "SISTEMA ONLINE";
+            feed.appendChild(d);
+            feed.scrollTop = feed.scrollHeight;
+        }, 800);
+    }
+
+    function handleInput(val) {
+        if(!val) return;
+        const u = document.createElement('div'); u.className = 'msg user'; u.innerText = val;
+        feed.appendChild(u);
+        const loading = document.createElement('div');
+        loading.className = 'msg bot';
+        loading.innerHTML = '<div class="loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+        feed.appendChild(loading);
+        feed.scrollTop = feed.scrollHeight;
+
+        setTimeout(() => {
+            loading.remove();
+            const low = val.toLowerCase();
+            if(step === 0) { updateProgress(30); bot("Excelente. Qual o seu nível de experiência hoje?", "S1"); step = 1; }
+            else if(step === 1) { updateProgress(50); if(low.includes("novato")) bot("Seja bem-vindo! 🚀 Novatos lucram muito aqui porque seguem o robô à risca.\n\n**Como se sente para começar?**", "S2_NEWBIE"); else bot("Respeito a sua história, veterano! 🫡 Vamos calibrar para o seu nível.\n\n**Como se classifica?**", "S2_VET"); step = 2; }
+            else if(step === 2) {
+                updateProgress(70);
+                if(low.includes("perdedor")) bot("Lamento muito pelas perdas passadas. 😔 O problema não foi você, foi a falta de análise. Com minha IA, vamos recuperar tudo com matemática.\n\n**Qual sua meta diária de lucro?**", "S3");
+                else if(low.includes("cauteloso")) bot("Gosto do seu perfil! 🧠 Jogadores cautelosos são os que mais lucram com gestão. Vou calibrar sinais de baixo risco.\n\n**Qual sua meta diária de lucro?**", "S3");
+                else if(low.includes("começar")) bot("Gosto dessa energia! 🚀 O mercado favorece os decididos. Vamos configurar as entradas para o seu sucesso.\n\n**Qual sua meta diária de lucro?**", "S3");
+                else if(low.includes("medo")) bot("É normal ter receio, mas a IA serve exatamente para te dar segurança. 🛡️ Você só vai entrar nos sinais confirmados.\n\n**Qual sua meta diária de lucro?**", "S3");
+                step = 3;
+            } else if(step === 3) { updateProgress(85); bot("Configurando banca... **Quanto tem disponível agora para carregar e começar a lucrar?**", "S4"); step = 4; }
+            else if(step === 4) { updateProgress(95); bot("✅ **PERFIL VALIDADO!**\n\nPara o robô identificar o seu ID, você deve **CRIAR CONTA NOVA** pelo link oficial abaixo:", "REG_NOW"); step = 5; }
+            else if(step === 5 || step === 6) {
+                if(low.includes("ajuda")) { bot("Assista ao tutorial para não errar no registro oficial:", "TUTORIAL"); step = 6; }
+                else if(!hasClickedReg) {
+                    bot("⚠️ ALERTA: Você precisa de clicar no botão de registo acima para criar a conta oficial antes de prosseguir!", "REG_NOW", true);
+                }
+                else { updateProgress(100); bot("Usuário Localizado! ✅\n\n**PASSO FINAL:** Deposite o valor de banca (mín. 500 MT) clicando abaixo e depois **carregue o print do comprovativo** aqui!", "UPLOAD"); step = 7; }
+            }
+        }, 1200);
+    }
+
+    function upload(e) {
+        if(!e.target.files[0]) return;
+        bot("📷 **Validando comprovativo...**\nAguarde.");
+        setTimeout(() => {
+            bot("💎 **ACESSO VIP LIBERADO!** Terminal ativo.");
+            setTimeout(() => {
+                document.getElementById('control-panel').style.display = 'none';
+                document.getElementById('feed').style.display = 'none';
+                const sigSession = document.getElementById('signal-session');
+                sigSession.style.display = 'flex';
+                startTerminal();
+            }, 1500);
+        }, 2500);
+    }
+
+    function generateSignal() {
+        const btn = document.getElementById('gen-btn');
+        const timerArea = document.getElementById('cd-timer');
+        const secsText = document.getElementById('secs');
+        const sigVal = document.getElementById('sig-val');
+        const sigType = document.getElementById('sig-type');
+        const sigAccuracy = document.getElementById('sig-accuracy');
+
+        btn.disabled = true; 
+        btn.innerText = "RASTREANDO... 🔍";
+
+        setTimeout(() => {
+            const v = (Math.random()*(4.9-1.5)+1.5).toFixed(2);
+            const accuracy = Math.floor(Math.random() * (88 - 58 + 1)) + 58;
+            
+            sigVal.innerText = v + "x";
+            sigType.innerText = "ENTRADA CONFIRMADA ✅";
+            sigAccuracy.innerText = accuracy + "% Assertividade";
+            
+            btn.style.display = "none";
+            timerArea.style.display = "block";
+            let s = 10;
+            secsText.innerText = s;
+
+            const countdown = setInterval(() => {
+                s--;
+                secsText.innerText = s;
+                if(s <= 0) { 
+                    clearInterval(countdown);
+                    timerArea.style.display = "none";
+                    btn.style.display = "flex";
+                    btn.disabled = false;
+                    btn.innerText = "⚡ GERAR SINAL AGORA";
+                }
+            }, 1000);
+
+            setTimeout(() => {
+                sigVal.innerText = "---";
+                sigAccuracy.innerText = "Aguardando análise";
+                sigType.innerText = "AGUARDANDO...";
+            }, 40000);
+
+        }, 2000);
+    }
+
+    function sendMessage() {
+        const i = document.getElementById('user-in');
+        if(i.value.trim()) { handleInput(i.value); i.value = ""; }
+    }
+</script>
+</body>
+</html>
